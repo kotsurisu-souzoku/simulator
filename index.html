@@ -51,6 +51,11 @@ ul{padding-left:1.3em;margin:6px 0}li{margin:5px 0}
 .bar{display:none}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.board{position:static;margin-bottom:26px}.bar{display:flex;position:sticky;bottom:0;z-index:5;background:var(--ink);color:#fff;padding:9px 16px calc(9px + env(safe-area-inset-bottom,0px));gap:12px;justify-content:space-between;align-items:center;font-size:14px;line-height:1.45}.bar b{color:var(--hi);font-size:17px;white-space:nowrap}.bar a{flex:none;background:var(--hi);color:var(--ink);font-weight:700;text-decoration:none;padding:12px 14px;border-radius:8px}}
 @media(max-width:600px){header .w{grid-template-columns:minmax(0,1fr)}.trio{justify-content:center}}
+.po{display:none}
+@media print{@page{size:A4;margin:10mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:#fff;font-size:13px;line-height:1.55}
+header,.board,.bar,main>:not(#result):not(.po),#result>h2,#result .np{display:none!important}.po{display:block}.w{max-width:none;padding:0}.main{display:block;padding:0}
+#result{box-shadow:none;border-width:4px;padding:14px 18px;margin:8px 0}.po h1{font-size:22px;margin:0}.po p{margin:2px 0}#result .big{font-size:24px}#result .head svg{width:76px}
+#result td,#result th{padding:1px 4px}#result td:last-child{font-size:17px}#result small,#result .s,.po .s{font-size:11px}#result .after{margin:10px 0;padding:9px 14px}tr,.after,.head,.warn{break-inside:avoid}#result a{color:inherit;text-decoration:none}}
 </style></head><body>
 <header><div class="w"><div><p style="margin:0 0 4px;font-weight:700;color:#ffe04a">こつりすの相続ノート</p><h1>うちは相続税の申告が必要？</h1>
 <p>選んでいくだけで、家の土地や建物のおよその値段と、申告が必要そうかの目安が出ます。土地の値段は、知らなくても大丈夫です。</p>
@@ -115,7 +120,9 @@ ul{padding-left:1.3em;margin:6px 0}li{margin:5px 0}
 <fieldset id="q-keep" hidden><legend>申告の期限まで、その土地を売らずに持ち続けますか？</legend><div class="ch" data-r="keep" data-o="yes:はい|no:いいえ|un:分からない"></div></fieldset>
 <div id="cutR" aria-live="polite"></div></section>
 
+<div class="po"><p><strong>こつりすの相続ノート</strong></p><h1>相続税の申告 目安シミュレーターの結果</h1><p id="pdate"></p></div>
 <section id="result" class="res" aria-live="polite"></section>
+<div class="po"><p class="s">一般的な計算の目安です。申告が必要かどうかを決めるものでも、個別の税務相談でもありません。くわしくは、税務署か税理士に確かめてください。</p></div>
 
 <section><h2>もっと確かめたいとき</h2><ul>
 <li><a href="https://www.keisan.nta.go.jp/sozoku/yohihantei/top" target="_blank" rel="noopener">国税庁の判定コーナー</a>：土地の公式の値段と、建物の評価額が分かったら使えます。</li>
@@ -1885,16 +1892,17 @@ const calc=()=>{
   if(adv){const take=R("take")??"law",C=T[1],use=jc.v=="yes"&&cut?after:C,so=soOK?soji(N("soA")||0,N("soB")||0,N("soE"),C):0,a=afterTax({total:use,L,share:h.share,spouse:f.spouse,take:take=="law"?h.share[0]:+take,sibs:f.sibs,minor,dis,sdis,so});
    const li=[use<C&&`自宅の土地の8割引き：財産を${about(cut)}少なく数える`,f.spouse&&take!="0"&&`妻か夫が${take=="law"?"法律の割合":take=="1"?"全部":"半分"}を受け取る`,f.sibs&&"兄弟姉妹が受け取る分は2割増し",minor&&`18歳未満：${fm(10*minor)}`,(dis||sdis)&&`障害のある人：${fm(10*dis+20*sdis)}`,so&&`続いた相続の控除：${about(so)}`].filter(Boolean);
    x+=`<div class="after"><strong>割引と控除のあとの目安：${a<1?"0円":about(a)}</strong>${li.length?`<ul>${li.map(t=>`<li>${t}</li>`).join("")}</ul>`:"<br>「税金を減らす制度」で選ぶと、ここが変わります。"}<mark>税金が0円になっても、申告が必要なことがあります。</mark>妻か夫の割引と、自宅の土地の割引は、申告書を出して使うものです。</div>`}
-  if(cut&&!(adv&&jc.v=="yes"))x+=jc.v=="no"?`<div class="after"><strong>自宅の土地の8割引きは、使えなさそうです</strong><br>${jc.why}</div>`:`<div class="after"><strong>自宅の土地の8割引き：${jc.v?VT[jc.v]:"質問に答えると、使えそうかが出ます"}</strong><br>${jc.v=="yes"?"使うと、":"もし使えると、"}合計は${about(after)}になり、${after<=L?"線を下回ります。この目安では、税金は0円です。それでも、<mark>申告は必要</mark>です。この割引は、申告書を出して使うものだからです。":"それでも線を超えます。"}<p class="s">330㎡（約100坪）までの土地が対象です。${homeP.m2?"":"いまは、土地がこの広さまでとして計算しています。"}<a href="#s5">${jc.v?"答えを見直す":"質問に答える"}</a></p></div>`}
- if(off)x+=`<p class="warn">「くわしく」で入れた項目は、いまの結果に入っていません。</p>`;if(f1.length||off)x+=`<p><button type="button" id="toadv">「くわしく」に切りかえる</button></p>`;
+  if(cut&&!(adv&&jc.v=="yes"))x+=jc.v=="no"?`<div class="after"><strong>自宅の土地の8割引きは、使えなさそうです</strong><br>${jc.why}</div>`:`<div class="after"><strong>自宅の土地の8割引き：${jc.v?VT[jc.v]:"質問に答えると、使えそうかが出ます"}</strong><br>${jc.v=="yes"?"使うと、":"もし使えると、"}合計は${about(after)}になり、${after<=L?"線を下回ります。この目安では、税金は0円です。それでも、<mark>申告は必要</mark>です。この割引は、申告書を出して使うものだからです。":"それでも線を超えます。"}<p class="s">330㎡（約100坪）までの土地が対象です。${homeP.m2?"":"いまは、土地がこの広さまでとして計算しています。"}<a class="np" href="#s5">${jc.v?"答えを見直す":"質問に答える"}</a></p></div>`}
+ if(off)x+=`<p class="warn">「くわしく」で入れた項目は、いまの結果に入っていません。</p>`;if(f1.length||off)x+=`<p class="np"><button type="button" id="toadv">「くわしく」に切りかえる</button></p>`;
  el.innerHTML=H+`<div class="head"><div><p class="big"><mark>${M[0]}</mark></p><p>${M[1]}</p></div>${M[2]}</div>${fl.length?`<p><strong>確かめること：</strong>${fl.join("、")}</p>`:""}
- <table>${rows.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1][1]<0?"−"+fm(-r[1][1]):r[1][0]!=r[1][2]?about(r[1][1]):fm(r[1][1])}<small>${esc(r[2])}</small></td></tr>`).join("")}<tr class="sum"><th scope="row">合計</th><td>${about(T[1])}${T[0]!=T[2]?`<small>${span(T)}</small>`:""}</td></tr><tr><th scope="row">税金の線</th><td>${fm(L)}<small>線より${about(Math.abs(D))}${D>0?"多い":"少ない"}</small></td></tr></table>${skip.length?`<p class="s">まだ答えていない項目は、0円として計算しています：${skip.join("、")}</p>`:""}${x}<p><button type="button" id="cp">結果を文字でコピー</button> <span id="cpm" role="status"></span></p>`;
+ <table>${rows.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1][1]<0?"−"+fm(-r[1][1]):r[1][0]!=r[1][2]?about(r[1][1]):fm(r[1][1])}<small>${esc(r[2])}</small></td></tr>`).join("")}<tr class="sum"><th scope="row">合計</th><td>${about(T[1])}${T[0]!=T[2]?`<small>${span(T)}</small>`:""}</td></tr><tr><th scope="row">税金の線</th><td>${fm(L)}<small>線より${about(Math.abs(D))}${D>0?"多い":"少ない"}</small></td></tr></table>${skip.length?`<p class="s">まだ答えていない項目は、0円として計算しています：${skip.join("、")}</p>`:""}${x}<p class="np"><button type="button" id="pr">結果を印刷</button> <button type="button" id="cp">結果を文字でコピー</button> <span id="cpm" role="status"></span></p>`;
  copy=["相続税の申告 目安シミュレーター（目安です）",M[0],...rows.map(r=>`${r[0]}：${r[1][1]<0?"−":""}${r[1][0]!=r[1][2]?"約":""}${fm(r[1][0]!=r[1][2]?r10(r[1][1]):Math.abs(r[1][1]))}`),`合計：${about(T[1])}${T[0]!=T[2]?"（"+span(T)+"）":""}`,`税金の線：${fm(L)}`].join("\n")};
 document.addEventListener("input",e=>{const m=e.target.id.match(/^(p\d+)-pref$/);if(m)fillMuni(m[1]);calc()});
 const pick=(...a)=>{for(const x of a)$(x+"-r").checked=true},put=o=>{for(const i in o)$(i).value=o[i]};
 const go=e=>e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t){$(b.dataset.t).value=b.dataset.n;calc()}
  if(b.id=="cp"){try{await navigator.clipboard.writeText(copy);$("cpm").textContent="コピーしました"}catch{$("cpm").textContent="コピーできませんでした。画面を写してください"}}
+ if(b.id=="pr"){printed=false;try{print()}catch{}setTimeout(()=>{if(!printed)$("cpm").textContent="印刷の画面が開かないときは、ブラウザのメニューの「印刷」を選んでください"},1500)}
  if(b.id=="toadv"){pick("mode-adv");FE.forEach((_,i)=>$("fe"+i).checked=false);calc();go($("s1"))}
  if(b.id=="add"){pick("mode-adv");const p=addCard();calc();go(document.querySelector(`[data-p=${p}]`))}
  if(b.className=="rm"){b.closest(".pc").remove();calc();go($("props"))}
@@ -1902,5 +1910,6 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(b.id=="demo"){pick("spouse-1","kids-2");t(p,"type-house","lm-notice","bm-notice");w(p,{lyen:"23,625,000",byen:"4,000,000"});put({cash:1900,stock:0,ins:2000,fam:0,gift:0,other:0,debt:50,fun:150})}
   if(b.id=="demo2"){pick("spouse-1","kids-2","adopt-0","take-law","live-home","form-one","who-sp","mi-no","di-no","so1-no");t(p,"type-house","lm-notice","bm-notice","sh-1");w(p,{lyen:"21,000,000",byen:"5,000,000"});const r=addCard();t(r,"type-rent","lm-rosenka","bm-notice","occ-1","kari-0.6","sh-1");w(r,{sen:120,lm2:250,byen:"12,000,000"});const c=addCard();t(c,"type-lot","lm-notice","sh-0.5");w(c,{lyen:"7,000,000"});put({cash:2500,stock:500,ins:1500,tai:0,ken:0,fam:0,gift:0,sei:0,other:0,debt:300,fun:200})}
   calc();if(b.id!="reset")go($("result"))}});
+let printed=false;const stamp=()=>{const d=new Date();$("pdate").textContent=`印刷した日：${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};stamp();addEventListener("beforeprint",()=>{printed=true;stamp()});
 addCard();pick("mode-easy");calc();
 }</script></body></html>
